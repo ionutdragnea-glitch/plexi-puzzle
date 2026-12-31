@@ -1,4 +1,4 @@
-"""Draws the app icons: the heart of level 1, cut into its four plates, on the cobalt ground.
+"""Draws the app icons: the heart of level 1, cut into its four plates, on white.
 Usage: python tools/make-icons.py   (needs Pillow)"""
 import json
 from pathlib import Path
@@ -6,7 +6,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 N = 1024
-GROUND, COLORS = (35, 64, 216), [(255, 90, 31), (0, 196, 232), (255, 208, 0), (255, 60, 140)]
+GROUND, COLORS = (255, 255, 255), [(255, 80, 24), (47, 59, 120), (255, 206, 58), (134, 192, 188)]
 
 
 def verts(x, y):
@@ -33,9 +33,9 @@ def icon(part):
             if ord(ch) - 97 == k:
                 d.polygon([(ox + x * u, oy + y * u) for x, y in verts(*c)], fill=255, outline=255)
         m = m.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(9)).point(lambda v: max(0, min(255, (v - 118) * 12)))
-        img.paste(tuple(int(v * .62) for v in GROUND), (0, 12), m)
+        img.paste((222, 222, 226), (0, 14), m)
         img.paste(col, (0, 0), m)
-        light = ImageChops.subtract(m, ImageChops.offset(m, 7, 9)).point(lambda v: v * 0.55)
+        light = ImageChops.subtract(m, ImageChops.offset(m, 7, 9)).point(lambda v: v * 0.35)
         img.paste((255, 255, 255), (0, 0), light)
     return img
 

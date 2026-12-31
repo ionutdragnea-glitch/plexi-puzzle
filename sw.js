@@ -1,12 +1,12 @@
 /* Service worker: the installed game starts at once and without internet.
    Answers from the cache first and refreshes it in the background, so a new version shows at the next start. */
-const CACHE = 'plexi-v1';
-const FONT = 'https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap';
+const CACHE = 'plexi-v2';
+const FONT = 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(CACHE);
-  await c.addAll(ASSETS);
+  await c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })));
   try {                                                // the lettering is a nicety: the game installs without it too
     const css = await fetch(FONT), text = await css.clone().text();
     await c.put(FONT, css);

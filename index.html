@@ -3,101 +3,134 @@
 <head>
 <meta charset="utf-8">
 <title>Plexi puzzle</title>
-<meta name="claude:search" content="A touch puzzle game in Romanian for the phone. The player drags coloured acrylic plates with a finger, rotates and flips them, and fills a silhouette (house, heart, plane, star) completely. It has 100 levels in five difficulties, hints, undo and best times. White tray on a cobalt blue ground. Also known as: IQ puzzle, tangram, packing puzzle, brain teaser.">
+<meta name="claude:search" content="A touch puzzle game in Romanian for the phone. The player drags coloured, patterned pieces with a finger, rotates and flips them, and fills a silhouette (house, heart, plane, star) completely. It has 100 levels in five difficulties, hints, undo and best times. Clean white screens, bold black type and jigsaw art in orange, yellow, teal and navy. Also known as: IQ puzzle, tangram, packing puzzle, brain teaser.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#2340d8">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Plexi">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
 <style>
-:root{--cobalt:#2340d8;--deep:#1a2fa8;--ink:#10173f;--sun:#ffd000;--recess:#d5dcf0}
+:root{--ink:#0c0c0d;--soft:#6b6b70;--card:#f5f5f5;--line:#e6e6e8;--orange:#ff5018;--peach:#ffe5dd;--sun:#ffce3a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);color-scheme:light;background:var(--cobalt);color:#fff;font:500 16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{margin:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);color-scheme:light;background:#fff;color:var(--ink);font:400 16px/1.4 Outfit,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 h1,h2,p{margin:0}
+h1,h2{font-weight:700;letter-spacing:-.015em}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 [hidden]{display:none!important}
+main{flex:1;min-height:0}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.ico{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.ico.hot{background:var(--peach);color:#c93306}
+.cta{min-height:54px;padding:0 30px;border-radius:4px;background:var(--ink);color:#fff;font-weight:600;font-size:17px}
+.cta.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cta:active,.ico:active,#keys button:active{transform:translateY(1px)}
+.pill{width:72px;height:98px;border-radius:36px;background:var(--orange);color:#fff;display:grid;place-items:center}
 
-/* install bar */
-#inst{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 12px;background:#fff;color:var(--ink);font-size:15px;line-height:1.3}
-#inst button{min-height:44px;padding:0 16px;border-radius:12px;background:var(--sun);font-weight:700}
-#inst #instNo{width:44px;padding:0;background:none;display:grid;place-items:center}
+/* start */
+#home{display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+#home svg.a{display:block;height:auto;overflow:visible}
+#artTop{width:min(84%,40vh,400px);justify-self:end}
+#artBot{width:max(100%,min(480px,62vh))}
+#hello{align-self:center;padding:10px 32px;display:grid;justify-items:start;gap:2px}
+#hello h1{font-size:60px;line-height:1}
+#hello p{font-size:18px}
+#hello div{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#hello small{font-size:15px;color:var(--soft);margin-top:12px}
+@media(max-height:560px){#artTop{width:220px}#artBot{display:none}}
 
 /* game */
-main{flex:1;min-height:0}
 #game{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-#game header{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 12px}
-#game header button{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--deep)}
-#game h1{font-size:21px;font-weight:700;line-height:1.1}
-#tier{font-size:14px;line-height:1.3;color:#d5dcff}
-#clock{font-size:18px;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;padding:10px 14px 6px;text-align:center}
+#game h1{font-size:26px;line-height:1.1}
+#game header p{font-size:15px;color:var(--soft)}
+#clock{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;margin-left:6px}
 #box{position:relative}
 #stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom,0px));max-width:560px;width:100%;margin:auto}
-#keys button{display:grid;justify-items:center;gap:2px;padding:8px 2px 7px;border-radius:14px;background:var(--deep);font-size:14px;line-height:1.2}
-#keys .main{background:var(--sun);color:var(--ink)}
-#keys button:active,#game header button:active{transform:translateY(2px)}
-#keys button:disabled{background:var(--deep);color:#fff;opacity:.45}
-svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:8px 16px max(16px,env(safe-area-inset-bottom,0px));max-width:560px;width:100%;margin:auto}
+#keys button{display:grid;justify-items:center;gap:5px;padding:11px 2px 9px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-size:14px;font-weight:500;line-height:1.2}
+#keys .main{background:var(--ink);color:#fff;box-shadow:none}
+#keys button:disabled{background:var(--card);color:#8d8d92;box-shadow:none}
 .p{transition:transform .2s cubic-bezier(.2,.8,.3,1)}
 .p.drag{transition:none}
-.k{transition:transform .13s ease-out}
-#tip{font:500 14px Rubik,system-ui,sans-serif;fill:#4a5380;text-anchor:middle}
-#win{position:absolute;display:grid;align-content:center;justify-items:center;gap:4px;padding:12px 20px;color:var(--ink);text-align:center}
-#win h2{font-size:32px;font-weight:800;line-height:1.05}
-#win div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
-#win button{min-height:48px;padding:0 22px;border-radius:14px;background:var(--sun);font-weight:700}
-#win #again{background:var(--recess)}
+.k,.sh{transition:transform .13s ease-out}
+.sh{transform:translate(0,3px)}
+.drag .sh{transform:translate(0,12px)}
+#tip{font:400 15px Outfit,system-ui,sans-serif;fill:var(--soft);text-anchor:middle}
+#win{position:absolute;display:grid;align-content:center;justify-items:center;gap:4px;padding:8px 20px;text-align:center}
+#win .pill{width:52px;height:70px;margin-bottom:8px}
+#win h2{font-size:34px;line-height:1.05}
+#win p{color:var(--soft)}
+#win div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+#win .cta{padding:0 22px}
 
 /* level list */
-#list{overflow-y:auto;background:#fff;color:var(--ink);overscroll-behavior:contain}
-#list header{position:relative;overflow:hidden;background:var(--cobalt);color:#fff;padding:22px 16px 26px}
-#list header>*{position:relative}
-#list header svg{position:absolute;inset:0 0 0 auto;height:100%;width:190px}
-#list h1{font-size:52px;font-weight:800;line-height:1}
-#list header p{margin-top:8px}
-claude-share{position:absolute!important;top:12px;right:12px}
-#tabs{position:sticky;top:0;z-index:1;display:flex;gap:6px;overflow-x:auto;padding:12px 16px;background:#fff;scrollbar-width:none}
-#tabs button{flex:1 0 auto;min-height:44px;padding:0 13px;border-radius:12px;background:#e8ecf9;font-size:15px}
-#tabs button[aria-pressed=true]{background:var(--sun);font-weight:700}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:18px 12px;padding:8px 16px 40px;max-width:900px;margin:auto}
-#grid button{display:grid;justify-items:center;gap:6px;line-height:1.25}
-#grid svg{width:100%;aspect-ratio:1;display:block}
-#grid small{font-size:14px;color:#4a5380}
-@media(prefers-reduced-motion:reduce){.p,.k{transition:none}}
+#list{overflow-y:auto;overscroll-behavior:contain}
+#list>header{display:grid;justify-items:center;text-align:center;padding-bottom:14px}
+#list .bar{width:100%}
+#list h1{font-size:46px;line-height:1.05;margin-top:16px}
+#score{font-size:17px}
+#tabs{position:sticky;top:0;z-index:1;background:#fff;padding:10px 16px}
+#tabs div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:620px;margin:auto}
+#tabs button{position:relative;display:grid;justify-items:center;gap:1px;padding:12px 0 10px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--line);font-size:15px;font-weight:600;line-height:1.2}
+#tabs small{font-size:13px;font-weight:400;color:var(--soft)}
+#tabs button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+#tabs button[aria-pressed=true] small{color:#d2d2d6}
+.ok{position:absolute;top:-6px;right:-5px;width:22px;height:22px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center}
+.ok svg.i{width:13px;height:13px;stroke-width:3.4}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:10px 16px max(36px,env(safe-area-inset-bottom,0px));max-width:920px;margin:auto}
+#grid button{position:relative;display:grid;gap:12px;padding:18px 16px 14px;border-radius:20px;background:var(--card);text-align:left;line-height:1.25}
+#grid svg.t{width:100%;max-width:130px;justify-self:center;aspect-ratio:1;display:block}
+#grid b{display:block;font-weight:600;font-size:17px}
+#grid small{font-size:14px;color:var(--soft)}
+#grid .ok{top:12px;right:12px;width:26px;height:26px}
+claude-share{position:absolute!important;top:14px;right:14px}
+@media(prefers-reduced-motion:reduce){.p,.k,.sh{transition:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lit" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".07"/></linearGradient>
+    <pattern id="tri" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M4 9l4-6 4 6zM17 22l4-6 4 6z" fill="#fff"/></pattern>
+    <pattern id="dot" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.9" fill="#fff" fill-opacity=".75"/><circle cx="14" cy="14" r="1.9" fill="#fff" fill-opacity=".75"/></pattern>
+    <pattern id="dia" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M8 2l5 6-5 6-5-6z" fill="#ffce3a"/><path d="M22 16l5 6-5 6-5-6z" fill="#ff5018"/></pattern>
+    <pattern id="bar" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 3h12" stroke="#fff" stroke-opacity=".5" stroke-width="2.4"/></pattern>
+    <pattern id="arc" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M3 11a5 5 0 0 1 10 0M14 22a5 5 0 0 1 10 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/></pattern>
+  </defs>
+</svg>
 
-<aside id="inst" hidden>
-  <span id="instT">Pune jocul pe telefon, ca aplicație.</span>
-  <button id="instGo">Instalează</button>
-  <button id="instNo" aria-label="Închide"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-</aside>
+<main id="home" hidden>
+  <svg class="a" id="artTop" viewBox="0 0 330 238" aria-hidden="true"></svg>
+  <section id="hello">
+    <h1>Plexi</h1>
+    <p id="motto"></p>
+    <div><button class="cta" id="play">Joacă</button><button class="cta alt" id="all">Niveluri</button></div>
+    <div id="inst" hidden style="margin-top:10px"><button class="cta alt" id="instGo">Instalează pe telefon</button></div>
+    <small id="instT" hidden>Ca să-l instalezi: butonul Partajează, apoi „Adaugă la ecranul principal”.</small>
+  </section>
+  <svg class="a" id="artBot" viewBox="0 0 480 232" aria-hidden="true"></svg>
+</main>
 
-<main id="game">
-  <header>
-    <button id="toList" aria-label="Toate nivelurile"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
-    <div><h1 id="name"></h1><p id="tier"></p></div>
-    <span id="clock">0:00</span>
-    <button id="reset" aria-label="Ia-o de la capăt"><svg class="i" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.3-5.2M5 4v4.5h4.5"/></svg></button>
+<main id="game" hidden>
+  <header class="bar">
+    <button class="ico" id="toList" aria-label="Toate nivelurile"><svg class="i" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+    <div><h1 id="name"></h1><p><span id="tier"></span><span id="clock">0:00</span></p></div>
+    <button class="ico hot" id="reset" aria-label="Ia-o de la capăt"><svg class="i" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.3-5.2M5 4v4.5h4.5"/></svg></button>
   </header>
   <div id="box">
-    <svg id="stage" role="application" aria-label="Rama și piesele. Trage piesele cu degetul.">
-      <defs>
-        <linearGradient id="gloss" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity=".12"/><stop offset=".44" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>
-        <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#eef1fb"/></linearGradient>
-      </defs>
+    <svg id="stage" role="application" aria-label="Forma și piesele. Trage piesele cu degetul.">
       <g id="back"></g><g id="ghost"></g><text id="tip"></text><g id="pieces"></g>
     </svg>
     <section id="win" hidden>
+      <span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
       <h2 id="winT"></h2><p id="winP"></p>
-      <div><button id="next">Nivelul următor</button><button id="again">Încă o dată</button></div>
+      <div><button class="cta" id="next">Nivelul următor</button><button class="cta alt" id="again">Încă o dată</button></div>
     </section>
   </div>
   <nav id="keys">
@@ -109,8 +142,13 @@ claude-share{position:absolute!important;top:12px;right:12px}
 </main>
 
 <main id="list" hidden>
-  <header><svg id="art" aria-hidden="true"></svg><claude-share></claude-share><h1>Plexi</h1><p id="score"></p></header>
-  <nav id="tabs" aria-label="Dificultate"></nav>
+  <header>
+    <div class="bar"><button class="ico" id="toHome" aria-label="Pagina de start"><svg class="i" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button></div>
+    <claude-share></claude-share>
+    <span class="pill"><svg id="jig" viewBox="-30 -30 160 160" width="40" height="40" aria-hidden="true"></svg></span>
+    <h1>Niveluri</h1><p id="score"></p>
+  </header>
+  <nav id="tabs" aria-label="Dificultate"><div></div></nav>
   <div id="grid"></div>
 </main>
 
@@ -141,7 +179,9 @@ claude-share{position:absolute!important;top:12px;right:12px}
 const $ = id => document.getElementById(id);
 const SHAPES = JSON.parse($('levels').textContent);
 const TIERS = ['Ușor', 'Mediu', 'Greu', 'Expert', 'Geniu'];
-const COLORS = ['#ff5a1f', '#00b0d6', '#ffc400', '#e6247a', '#7ac70c', '#7a3ff2', '#00936b', '#ff8fbd', '#2f62ff', '#9a5b2e', '#7d8799'];
+// plate looks: colour + pattern (a <pattern> id, or '')
+const LOOKS = [['#ff5018', ''], ['#86c0bc', 'tri'], ['#ffce3a', ''], ['#1d4f4d', 'dot'], ['#2f3b78', 'dia'], ['#dcb27e', 'bar'], ['#ffb8a2', 'arc'], ['#4b9995', ''], ['#c8381a', 'dot'], ['#8d97cf', ''], ['#f2a01e', 'bar']];
+const look = i => LOOKS[i % LOOKS.length];
 const mod = (n, m) => ((n % m) + m) % m, H = Math.sqrt(3) / 2, key = (x, y) => x + ',' + y;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -234,14 +274,12 @@ function layout() {
   let best = null; for (let c = 1; c <= pcs.length; c++) { const r = Math.ceil(pcs.length / c), k = Math.min(.85, (iw / c - 8) / mw, (ih / r - 6) / mh); if (!best || k > best.k + 1e-6) best = { c, r, k }; }
   const slots = pcs.map((_, i) => { const r = Math.floor(i / best.c), inRow = Math.min(best.c, pcs.length - r * best.c), w = iw / best.c; return [T[0] + T[2] / 2 + (i % best.c - (inRow - 1) / 2) * w, T[1] + tip + 2 + ih / best.r * (r + .5), w, ih / best.r]; });
   L = { u, ox, oy, k: best.k, slots };
-  const pw = bw * u + 40, ph = bh * u + 36, x = B[2] / 2 - pw / 2, y = B[3] / 2 - ph / 2;
-  $('back').innerHTML = `<rect x="${T[0]}" y="${T[1]}" width="${T[2]}" height="${T[3]}" fill="#fff"/>` +
-    `<rect x="${x}" y="${y + 6}" width="${pw}" height="${ph}" rx="18" fill="#162992"/><rect x="${x}" y="${y}" width="${pw}" height="${ph}" rx="18" fill="url(#plate)"/>` +
-    [[x + 12, y + 12], [x + pw - 12, y + 12], [x + 12, y + ph - 12], [x + pw - 12, y + ph - 12]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#b9c3e2"/><path d="M${p[0] - 2.4} ${p[1] - 2.4}l4.8 4.8" stroke="#7683b3" stroke-width="1.6"/>`).join('') +
-    `<path d="${path(s.loops, u, -2, 5, -ox, -oy)}" fill="#a9b6dc" fill-rule="evenodd"/><path d="${path(s.loops, u, -.5, 4, -ox, -oy - 1.5)}" fill="var(--recess)" fill-rule="evenodd"/>`;
+  const pw = bw * u + 44, ph = bh * u + 40, x = B[2] / 2 - pw / 2, y = B[3] / 2 - ph / 2;
+  $('back').innerHTML = `<rect x="${x}" y="${y}" width="${pw}" height="${ph}" rx="26" fill="#f3f3f3"/>` +
+    `<path d="${path(s.loops, u, -1.6, 5, -ox, -oy)}" fill="#cfcfd3" fill-rule="evenodd"/><path d="${path(s.loops, u, -.3, 4, -ox, -oy - 1)}" fill="#fff" fill-rule="evenodd"/>`;
   $('tip').setAttribute('x', T[0] + T[2] / 2); $('tip').setAttribute('y', T[1] + 23); $('tip').textContent = tip > 6 ? 'Trage piesele în ramă. Atinge una ca s-o rotești.' : '';
   Object.assign($('win').style, { left: T[0] + 'px', top: T[1] + 'px', width: T[2] + 'px', height: T[3] + 'px' });
-  $('pieces').innerHTML = pcs.map(() => '<g class="p"><g class="k"><g class="o"><path class="sh" fill="#10173f" fill-opacity=".22" transform="translate(0 3)"/><path class="fc" stroke-width="1.8"/><path class="gl" fill="url(#gloss)"/></g></g></g>').join('');
+  $('pieces').innerHTML = pcs.map(() => '<g class="p"><g class="k"><g class="o"><path class="sh" fill="#0c0c0d" fill-opacity=".16"/><path stroke-linejoin="round"/><path class="pt"/><path fill="url(#lit)"/></g></g></g>').join('');
   pcs.forEach((p, i) => { p.el = $('pieces').children[i]; p.k = p.el.firstChild; p.in = p.k.firstChild; shape(p); });
   draw();
 }
@@ -249,9 +287,9 @@ function layout() {
 function shape(p) {
   p.cells = turned(G.F, p.base, p.o); p.loops = loops(G.F, p.cells);
   const b = bounds(p.loops), u = L.u; p.c = [(b[0] + b[2]) / 2 * u, (b[1] + b[3]) / 2 * u];
-  const d = path(p.loops, u, .7, 3.5, ...p.c), col = COLORS[p.i % COLORS.length];
+  const d = path(p.loops, u, .7, 4, ...p.c), [col, pat] = look(p.i);
   for (const e of p.in.children) e.setAttribute('d', d);
-  const f = p.in.children[1]; f.setAttribute('fill', col); f.setAttribute('fill-opacity', '.86'); f.setAttribute('stroke', col);
+  p.in.children[1].setAttribute('fill', col); p.in.children[2].setAttribute('fill', pat ? `url(#${pat})` : 'none');
 }
 const where = (p, at) => { const [x, y] = G.F.px(at); return [L.ox + x * L.u + p.c[0], L.oy + y * L.u + p.c[1]]; };
 function draw() {
@@ -259,7 +297,7 @@ function draw() {
     if (drag?.p === p && drag.moved) continue;
     const [x, y] = p.at ? where(p, p.at) : L.slots[p.slot];
     p.el.style.transform = `translate(${x}px,${y}px)`; p.k.style.transform = `scale(${p.at ? 1 : L.k})`;
-    const on = p.i === sel && !G.won; p.in.children[1].setAttribute('stroke', on ? '#10173f' : COLORS[p.i % COLORS.length]); p.in.children[1].setAttribute('stroke-width', on ? (p.at ? 2.4 : 2.4 / L.k) : 1.8);
+    const on = p.i === sel && !G.won; p.in.children[1].setAttribute('stroke', on ? '#0c0c0d' : 'none'); p.in.children[1].setAttribute('stroke-width', p.at ? 3 : 3 / L.k);
   }
   $('undo').disabled = !G.undo.length || G.won; for (const b of ['rot', 'flip', 'hint']) $(b).disabled = G.won;
 }
@@ -318,7 +356,7 @@ function hit(x, y) {
 function aim() {
   const d = drag, p = d.p; p.el.style.transform = `translate(${d.x}px,${d.y}px)`; p.k.style.transform = `translate(0,${-d.lift}px) scale(1)`;
   d.to = snap(p, d.x, d.y - d.lift, d.occ); const g = $('ghost');
-  if (d.to) { const [x, y] = where(p, d.to); g.innerHTML = `<path d="${path(p.loops, L.u, 1, 3.5, p.c[0] - x, p.c[1] - y)}" fill="${COLORS[p.i % COLORS.length]}" fill-opacity=".32" stroke="#fff" stroke-width="2"/>`; } else g.innerHTML = '';
+  if (d.to) { const [x, y] = where(p, d.to); g.innerHTML = `<path d="${path(p.loops, L.u, 1, 3.5, p.c[0] - x, p.c[1] - y)}" fill="${look(p.i)[0]}" fill-opacity=".28" stroke="${look(p.i)[0]}" stroke-width="2"/>`; } else g.innerHTML = '';
 }
 stage.addEventListener('pointerdown', e => {
   if (!G || G.won) return; e.preventDefault();
@@ -332,7 +370,7 @@ stage.addEventListener('pointerdown', e => {
 });
 stage.addEventListener('pointermove', e => {
   const d = drag; if (!d || e.pointerId !== d.id) return; const [x, y] = spot(e);
-  if (!d.moved) { if (Math.hypot(x - d.sx, y - d.sy) < 7) return; mark(); d.moved = true; d.occ = taken(d.p); d.p.at = null; d.p.el.classList.add('drag'); d.p.in.children[1].setAttribute('stroke-width', 2.4); $('pieces').append(d.p.el); }
+  if (!d.moved) { if (Math.hypot(x - d.sx, y - d.sy) < 7) return; mark(); d.moved = true; d.occ = taken(d.p); d.p.at = null; d.p.el.classList.add('drag'); d.p.in.children[1].setAttribute('stroke-width', 3); $('pieces').append(d.p.el); }
   d.x = x + d.gx; d.y = y + d.gy; aim();
 });
 function drop(e, cancel) {
@@ -351,28 +389,53 @@ stage.addEventListener('contextmenu', e => e.preventDefault());
 let tab = 0;
 function thumb(s, t) {
   const id = s.id + '-' + (t + 1), w = s.b[2] - s.b[0], h = s.b[3] - s.b[1], u = 88 / Math.max(w, h), ox = (s.b[0] + w / 2) * u - 50, oy = (s.b[1] + h / 2) * u - 50, done = save.done[id];
-  const art = done ? cutOf(s, t).map((c, i) => `<path d="${path(loops(s.F, c), u, .5, 1.6, ox, oy)}" fill="${COLORS[i % COLORS.length]}"/>`).join('') : `<path d="${path(s.loops, u, 0, 2.5, ox, oy)}" fill="${save.cur[id] ? '#8fa0e6' : '#cdd6f1'}" fill-rule="evenodd"/>`;
-  return `<button data-id="${id}"><svg viewBox="0 0 100 100" aria-hidden="true">${art}</svg><span>${s.name}<br><small>${done ? mmss(done.t) + (done.h ? ', cu indicii' : '') : save.cur[id] ? 'început' : 'nerezolvat'}</small></span></button>`;
+  const n = SHAPES.indexOf(s), art = done ? cutOf(s, t).map((c, i) => `<path d="${path(loops(s.F, c), u, .5, 1.6, ox, oy)}" fill="${look(i)[0]}"/>`).join('') : `<path d="${path(s.loops, u, 0, 2.5, ox, oy)}" fill="${LOOKS[[0, 2, 1, 4, 3, 5][n % 6]][0]}" fill-rule="evenodd"/>`;
+  return `<button data-id="${id}">${done ? OK : ''}<svg class="t" viewBox="0 0 100 100" aria-hidden="true">${art}</svg><span><b>${s.name}</b><small>${done ? mmss(done.t) + (done.h ? ', cu indicii' : '') : save.cur[id] ? 'Început' : 'De rezolvat'}</small></span></button>`;
 }
+const OK = '<span class="ok"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+const doneIn = t => SHAPES.filter(s => save.done[s.id + '-' + (t + 1)]).length;
 function drawList() {
-  const n = Object.keys(save.done).length, all = SHAPES.length * TIERS.length;
-  $('score').textContent = n ? `${n} din ${all} rezolvate` : `${all} de forme de umplut`;
-  $('tabs').innerHTML = TIERS.map((t, i) => `<button data-t="${i}" aria-pressed="${i === tab}">${t}</button>`).join('');
+  $('score').textContent = `${Object.keys(save.done).length} din ${SHAPES.length * TIERS.length} rezolvate`;
+  $('tabs').firstElementChild.innerHTML = TIERS.map((t, i) => { const n = doneIn(i); return `<button data-t="${i}" aria-pressed="${i === tab}">${t}<small>${n}/${SHAPES.length}</small>${n === SHAPES.length ? OK : ''}</button>`; }).join('');
   $('grid').innerHTML = SHAPES.map(s => thumb(s, tab)).join('');
 }
-{ const s = SHAPES[0], c = cutOf(s, 0), at = [[150, 24], [56, 58], [160, 104], [84, 122]];
-  $('art').innerHTML = c.slice(0, 4).map((p, i) => { const l = loops(s.F, p), b = bounds(l), u = 21; return `<path transform="translate(${at[i]}) rotate(${[14, -22, 38, 8][i]})" d="${path(l, u, 0, 4, (b[0] + b[2]) / 2 * u, (b[1] + b[3]) / 2 * u)}" fill="${COLORS[[0, 2, 1, 3][i]]}" fill-opacity=".9" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>`; }).join(''); }
 
-/* ---------- moving between screens: #niveluri or #casa-1, so the phone's Back button works ---------- */
+/* ---------- start screen: jigsaw pieces, 100 x 100 each; tabs = [top, right, bottom, left], 1 knob, -1 hole, 0 flat ---------- */
+function jig(tabs) {
+  const at = [(x, y) => [x, y], (x, y) => [100 - y, x], (x, y) => [100 - x, 100 - y], (x, y) => [y, 100 - x]];
+  return 'M0 0' + tabs.map((k, e) => { const q = (x, y) => at[e](x, -y * k).join(' '); return k ? `L${q(38, 0)}C${q(47, 0)} ${q(45, 7)} ${q(41, 12)}C${q(29, 28)} ${q(71, 28)} ${q(59, 12)}C${q(55, 7)} ${q(53, 0)} ${q(62, 0)}L${q(100, 0)}` : `L${q(100, 0)}`; }).join('') + 'Z';
+}
+const MOTIF = {
+  gem: '<path d="M50 20l27 30-27 30-27-30z" fill="#fff"/><path d="M50 32l16 18-16 18-16-18z" fill="#ff5018"/><circle cx="50" cy="50" r="5" fill="#ffce3a"/>',
+  sun: '<path d="M22 62a28 28 0 0 1 56 0z" fill="#ffce3a"/><path d="M34 62a16 16 0 0 1 32 0z" fill="#ff5018"/><path d="M22 72h56" stroke="#86c0bc" stroke-width="6" stroke-linecap="round"/>',
+  eye: '<path d="M18 50q32-34 64 0q-32 34-64 0z" fill="#fff"/><circle cx="50" cy="50" r="13" fill="#2f3b78"/><circle cx="50" cy="50" r="5" fill="#ffce3a"/>',
+  leaf: '<path d="M50 80V34" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M50 46q-24-2-24-24q24 0 24 24zM50 62q24-2 24-24q-24 0-24 24z" fill="#fff"/>',
+};
+const bit = (x, y, turn, tabs, i, motif) => { const d = jig(tabs), [c, p] = look(i); return `<g transform="translate(${x} ${y}) rotate(${turn} 50 50)"><path d="${d}" transform="translate(0 7)" fill="#0c0c0d" fill-opacity=".13" stroke="#0c0c0d" stroke-opacity=".0"/><path d="${d}" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/>${motif ? MOTIF[motif] : p ? `<path d="${d}" fill="url(#${p})"/>` : ''}<path d="${d}" fill="url(#lit)"/></g>`; };
+$('artTop').innerHTML = `<g transform="rotate(9 330 0) scale(.86)">${bit(100, -52, 0, [1, 1, -1, 1], 5) + bit(204, -52, 0, [1, 1, 1, -1], 0) + bit(308, -52, 0, [1, 1, -1, -1], 2) + bit(204, 52, 0, [-1, -1, 1, 1], 4, 'sun') + bit(308, 52, 0, [1, 1, -1, 1], 1)}</g>${`<g transform="translate(34 128) scale(.78)">${bit(0, 0, -20, [1, -1, 1, 1], 3, 'leaf')}</g>`}`;
+$('artBot').innerHTML = bit(-12, 146, 0, [1, 1, 0, 0], 2) + bit(92, 146, 0, [-1, 1, 0, -1], 3, 'gem') + bit(196, 146, 0, [1, -1, 0, -1], 0) + bit(300, 146, 0, [-1, 1, 0, 1], 4) + bit(404, 146, 0, [1, 0, 0, -1], 5, 'eye') + bit(92, 42, 0, [-1, 1, 1, 1], 1) + bit(300, 42, 0, [1, -1, 1, -1], 2, 'sun');
+$('jig').innerHTML = `<path d="${jig([1, -1, -1, 1])}" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>`;
+
+/* ---------- moving between screens: #acasa, #niveluri or #casa-1, so the phone's Back button works ---------- */
+const nextOpen = () => {                               // the level "Joacă" leads to: the one left unfinished, else the next unsolved
+  if (find(save.last) && !save.done[save.last]) return save.last;
+  const ids = TIERS.flatMap((_, t) => SHAPES.map(s => s.id + '-' + (t + 1))), k = ids.indexOf(save.last) + 1;
+  return [...ids.slice(k), ...ids.slice(0, k)].find(id => !save.done[id]) || ids[0];
+};
+function show(id) { for (const m of ['home', 'game', 'list']) $(m).hidden = m !== id; }
 function route() {
   const id = location.hash.slice(1);
-  if (id === 'niveluri') { if (G) tab = G.t; $('game').hidden = true; $('list').hidden = false; drawList(); return; }
-  const lv = find(id) ? id : find(save.last) ? save.last : SHAPES[0].id + '-1';
-  $('list').hidden = true; $('game').hidden = false; if (G?.id !== lv || G.won) open(lv); else layout();
+  if (id === 'niveluri') { if (G) tab = G.t; show('list'); drawList(); return; }
+  if (find(id)) { show('game'); if (G?.id !== id || G.won) open(id); else layout(); return; }
+  const n = nextOpen(), f = find(n); show('home');
+  $('play').textContent = save.last ? 'Continuă' : 'Joacă';
+  $('motto').textContent = save.last ? `Urmează: ${SHAPES[f.si].name}, ${TIERS[f.t].toLowerCase()}` : 'Potrivește piesele, umple forma';
 }
 const go = id => { if (location.hash === '#' + id) route(); else location.hash = id; };
 addEventListener('hashchange', route);
-$('toList').onclick = () => go('niveluri');
+$('toList').onclick = $('all').onclick = () => go('niveluri');
+$('toHome').onclick = () => go('acasa');
+$('play').onclick = () => go(nextOpen());
 $('tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = +b.dataset.t; drawList(); } };
 $('grid').onclick = e => { const b = e.target.closest('[data-id]'); if (b) go(b.dataset.id); };
 $('rot').onclick = () => act(false); $('flip').onclick = () => act(true); $('undo').onclick = undo; $('hint').onclick = hint;
@@ -385,15 +448,16 @@ const ro = new ResizeObserver(() => { if (!$('game').hidden && !drag) layout(); 
 
 /* ---------- installing: only where the page has its own address, not inside Claude ---------- */
 if (!window.claude && window === top && /^http/.test(location.protocol)) {
-  navigator.serviceWorker?.register('sw.js').catch(() => {});
+  const sw = navigator.serviceWorker, had = sw?.controller;
+  sw?.register('sw.js').catch(() => {});
+  sw?.addEventListener('controllerchange', () => { if (had && !$('home').hidden) location.reload(); });   // a new version takes over, never in the middle of a level
   const installed = matchMedia('(display-mode:standalone)').matches || navigator.standalone;
-  let no = false, ask = null; try { no = !!localStorage.getItem('plexi-inst'); } catch {}
+  let ask = null;
   if (installed) navigator.storage?.persist?.().catch(() => {});
-  else if (!no && /iphone|ipad|ipod/i.test(navigator.userAgent)) { $('instT').textContent = 'Ca să-l instalezi: butonul Partajează, apoi „Adaugă la ecranul principal”.'; $('instGo').hidden = true; $('inst').hidden = false; }
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; if (!no) $('inst').hidden = false; });
+  else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) $('instT').hidden = false;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('inst').hidden = false; });
   addEventListener('appinstalled', () => { $('inst').hidden = true; });
   $('instGo').onclick = () => { $('inst').hidden = true; ask?.prompt(); };
-  $('instNo').onclick = () => { $('inst').hidden = true; no = true; try { localStorage.setItem('plexi-inst', '1'); } catch {} };
 }
 
 const hot = window.claude?.hot;

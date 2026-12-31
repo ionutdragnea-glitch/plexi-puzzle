@@ -1,6 +1,6 @@
 # Plexi puzzle
 
-Joc de puzzle pentru telefon, cu logica seriei „IQ Puzzle Brain Fitness”: piese din plexiglas care se rotesc,
+Joc de puzzle pentru telefon, cu logica seriei „IQ Puzzle Brain Fitness”: piese colorate care se rotesc,
 se întorc și trebuie să umple complet o formă. 100 de niveluri: 20 de forme x 5 dificultăți.
 
 ## Pe telefon

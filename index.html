@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Plexi puzzle</title>
+<meta name="claude:search" content="A touch puzzle game in Romanian for the phone. The player drags coloured acrylic plates with a finger, rotates and flips them, and fills a silhouette (house, heart, plane, star) completely. It has 100 levels in five difficulties, hints, undo and best times. White tray on a cobalt blue ground. Also known as: IQ puzzle, tangram, packing puzzle, brain teaser.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2340d8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plexi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap">
+<style>
+:root{--cobalt:#2340d8;--deep:#1a2fa8;--ink:#10173f;--sun:#ffd000;--recess:#d5dcf0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);color-scheme:light;background:var(--cobalt);color:#fff;font:500 16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* install bar */
+#inst{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 12px;background:#fff;color:var(--ink);font-size:15px;line-height:1.3}
+#inst button{min-height:44px;padding:0 16px;border-radius:12px;background:var(--sun);font-weight:700}
+#inst #instNo{width:44px;padding:0;background:none;display:grid;place-items:center}
+
+/* game */
+main{flex:1;min-height:0}
+#game{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#game header{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 12px}
+#game header button{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--deep)}
+#game h1{font-size:21px;font-weight:700;line-height:1.1}
+#tier{font-size:14px;line-height:1.3;color:#d5dcff}
+#clock{font-size:18px;font-variant-numeric:tabular-nums}
+#box{position:relative}
+#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom,0px));max-width:560px;width:100%;margin:auto}
+#keys button{display:grid;justify-items:center;gap:2px;padding:8px 2px 7px;border-radius:14px;background:var(--deep);font-size:14px;line-height:1.2}
+#keys .main{background:var(--sun);color:var(--ink)}
+#keys button:active,#game header button:active{transform:translateY(2px)}
+#keys button:disabled{background:var(--deep);color:#fff;opacity:.45}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.p{transition:transform .2s cubic-bezier(.2,.8,.3,1)}
+.p.drag{transition:none}
+.k{transition:transform .13s ease-out}
+#tip{font:500 14px Rubik,system-ui,sans-serif;fill:#4a5380;text-anchor:middle}
+#win{position:absolute;display:grid;align-content:center;justify-items:center;gap:4px;padding:12px 20px;color:var(--ink);text-align:center}
+#win h2{font-size:32px;font-weight:800;line-height:1.05}
+#win div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
+#win button{min-height:48px;padding:0 22px;border-radius:14px;background:var(--sun);font-weight:700}
+#win #again{background:var(--recess)}
+
+/* level list */
+#list{overflow-y:auto;background:#fff;color:var(--ink);overscroll-behavior:contain}
+#list header{position:relative;overflow:hidden;background:var(--cobalt);color:#fff;padding:22px 16px 26px}
+#list header>*{position:relative}
+#list header svg{position:absolute;inset:0 0 0 auto;height:100%;width:190px}
+#list h1{font-size:52px;font-weight:800;line-height:1}
+#list header p{margin-top:8px}
+claude-share{position:absolute!important;top:12px;right:12px}
+#tabs{position:sticky;top:0;z-index:1;display:flex;gap:6px;overflow-x:auto;padding:12px 16px;background:#fff;scrollbar-width:none}
+#tabs button{flex:1 0 auto;min-height:44px;padding:0 13px;border-radius:12px;background:#e8ecf9;font-size:15px}
+#tabs button[aria-pressed=true]{background:var(--sun);font-weight:700}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:18px 12px;padding:8px 16px 40px;max-width:900px;margin:auto}
+#grid button{display:grid;justify-items:center;gap:6px;line-height:1.25}
+#grid svg{width:100%;aspect-ratio:1;display:block}
+#grid small{font-size:14px;color:#4a5380}
+@media(prefers-reduced-motion:reduce){.p,.k{transition:none}}
+</style>
+</head>
+<body>
+
+<aside id="inst" hidden>
+  <span id="instT">Pune jocul pe telefon, ca aplicație.</span>
+  <button id="instGo">Instalează</button>
+  <button id="instNo" aria-label="Închide"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</aside>
+
+<main id="game">
+  <header>
+    <button id="toList" aria-label="Toate nivelurile"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+    <div><h1 id="name"></h1><p id="tier"></p></div>
+    <span id="clock">0:00</span>
+    <button id="reset" aria-label="Ia-o de la capăt"><svg class="i" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.3-5.2M5 4v4.5h4.5"/></svg></button>
+  </header>
+  <div id="box">
+    <svg id="stage" role="application" aria-label="Rama și piesele. Trage piesele cu degetul.">
+      <defs>
+        <linearGradient id="gloss" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity=".12"/><stop offset=".44" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>
+        <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#eef1fb"/></linearGradient>
+      </defs>
+      <g id="back"></g><g id="ghost"></g><text id="tip"></text><g id="pieces"></g>
+    </svg>
+    <section id="win" hidden>
+      <h2 id="winT"></h2><p id="winP"></p>
+      <div><button id="next">Nivelul următor</button><button id="again">Încă o dată</button></div>
+    </section>
+  </div>
+  <nav id="keys">
+    <button id="undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg>Înapoi</button>
+    <button id="rot" class="main"><svg class="i" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.3-5.2M19 4v4.5h-4.5"/></svg>Rotește</button>
+    <button id="flip" class="main"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M9 7 3 18h6zM15 7l6 11h-6z"/></svg>Întoarce</button>
+    <button id="hint"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0L15 17H9z"/></svg>Indiciu</button>
+  </nav>
+</main>
+
+<main id="list" hidden>
+  <header><svg id="art" aria-hidden="true"></svg><claude-share></claude-share><h1>Plexi</h1><p id="score"></p></header>
+  <nav id="tabs" aria-label="Dificultate"></nav>
+  <div id="grid"></div>
+</main>
+
+<script type="application/json" id="levels">[
+{"id":"casa","name":"Casă","f":"sq","cells":[27,1,17,3,19,3,25,3,29,3,15,5,21,5,27,5,15,7,21,7,27,7,11,9,13,9,17,9,19,9,23,9,25,9,29,9,9,11,15,11,21,11,27,11,9,13,15,13,21,13,27,13,5,15,7,15,11,15,13,15,17,15,19,15,23,15,25,15,29,15,31,15,3,17,9,17,15,17,21,17,27,17,33,17,9,19,15,19,21,19,27,19,7,21,11,21,13,21,17,21,19,21,23,21,25,21,29,21,9,23,15,23,21,23,27,23,9,25,15,25,21,25,27,25,7,27,11,27,13,27,17,27,19,27,23,27,25,27,29,27,9,29,15,29,21,29,27,29,9,31,21,31,27,31,7,33,11,33,19,33,23,33,25,33,29,33,9,35,21,35,27,35,9,37,21,37,27,37,7,39,11,39,19,39,23,39,25,39,29,39,9,41,21,41,27,41],"levels":["dcdddcddcddccdddddcdddcabdcccaabbbddccabbdcabbccaabbbbcabbaabbaaaabbbbaabbabbaabbbbabbabbaabbbbabb","cddccddcdecdddeeccddecdeecbbdeeeecccbbeeccbaecbbaaeacfbaafbaafbbaaaaffbaafbafbbafffbffbffbbffffbff","cacccaccaccaaaacccaaacaebcaaaeebbbccaaebbceebbeeeebbbbeebbeegbfeeeggbgfeggfggffggggfggfddffddddfdd","gbbggbbgbbghbbbbgghbbghbeghhhbeeeggghheeggeeaaeeeiiaaaeiiaciiacciiidaacidacddccddddcddcffccffffcff","effeeffeffeccfffeeccfekccakkggcciaaakggiaagiiajggiiiaajgiajjihjjjiihhhjihhjhdjjhhddjhdbhdbbhdddbdd"]},
+{"id":"inima","name":"Inimă","f":"sq","cells":[9,1,27,1,5,3,7,3,11,3,13,3,23,3,25,3,29,3,31,3,3,5,9,5,15,5,21,5,27,5,33,5,3,7,9,7,15,7,21,7,27,7,33,7,1,9,5,9,7,9,11,9,13,9,17,9,19,9,23,9,25,9,29,9,31,9,35,9,3,11,9,11,15,11,21,11,27,11,33,11,3,13,9,13,15,13,21,13,27,13,33,13,1,15,5,15,7,15,11,15,13,15,17,15,19,15,23,15,25,15,29,15,31,15,35,15,3,17,9,17,15,17,21,17,27,17,33,17,3,19,9,19,15,19,21,19,27,19,33,19,5,21,7,21,11,21,13,21,17,21,19,21,23,21,25,21,29,21,31,21,9,23,15,23,21,23,27,23,9,25,15,25,21,25,27,25,11,27,13,27,17,27,19,27,23,27,25,27,15,29,21,29,15,31,21,31,17,33,19,33],"levels":["adaaaaddddaaadddcaadddcccaaaadddddccaaddcaabbbccaaaabbbbbbcaabbbcccbbbcccccbbbbbccbbccbbcccbbbcbcccc","dfdddfffffddffffddffcaddddfffccaaaddfcaadefcaadeeeffccaaaaeefcaaeeecaaeeeeeccaaaeecabbcabbbcbabbbbbb","gagggdaaaaggdaaagdddcaggddddddcccagdddccgfffccggffffffccccgfffccgbfffcgbbffffffcbfffbbbebbbbeebeeeee","cfccccfffdcccffdccchfdcccccchhfdddccchddaachhbaaaaccghhgbbaacggbaaeggbaaaeeeggbbaeebaeibaeeiibeieiei","fjffffjjdkfffjdkccbedkccccbbeeddkkccbedkcgbbdhcgggbbbddhhhggbdhhggbdhhgagabidhhhaaihaaiiaaaiiiaiaiai"]},
+{"id":"hexagon","name":"Hexagon","f":"tri","cells":[1,-8,4,-8,7,-8,-1,-7,2,-7,5,-7,8,-7,-2,-5,1,-5,4,-5,7,-5,-4,-4,-1,-4,2,-4,5,-4,8,-4,-5,-2,-2,-2,1,-2,4,-2,7,-2,-7,-1,-4,-1,-1,-1,2,-1,5,-1,8,-1,-8,1,-5,1,-2,1,1,1,4,1,7,1,-7,2,-4,2,-1,2,2,2,5,2,-8,4,-5,4,-2,4,1,4,4,4,-7,5,-4,5,-1,5,2,5,-8,7,-5,7,-2,7,1,7,-7,8,-4,8,-1,8],"levels":["cccbcccbcccbbccdbbccdbbccddbbacddbaacdbaaddaaadaaadaaa","ffffffeaffeacfeeaceeeaaceedaaceedaacedabcddbbcdbbcdbcc","bbabbbagbbagggadgggadggggadggeeadfeeeaffffcfffcccccccc","cccecccegggeeggaeegfaedgfaaddffhaddfhadbfhabfhabbhabbh","iiaiiaaieeaieeeadfeggddfgggddfgccdhfcchhffchbfchbfcbbf"]},
+{"id":"peste","name":"Pește","f":"sq","cells":[47,3,45,5,15,7,21,7,27,7,45,7,11,9,13,9,17,9,19,9,23,9,25,9,29,9,31,9,41,9,43,9,47,9,9,11,15,11,21,11,27,11,33,11,39,11,45,11,9,13,15,13,21,13,27,13,33,13,39,13,45,13,5,15,7,15,11,15,13,15,17,15,19,15,23,15,25,15,29,15,31,15,35,15,37,15,41,15,43,15,47,15,3,17,9,17,15,17,21,17,27,17,33,17,39,17,45,17,3,19,9,19,15,19,21,19,27,19,33,19,39,19,45,19,5,21,7,21,11,21,13,21,17,21,19,21,23,21,25,21,29,21,31,21,35,21,37,21,41,21,43,21,47,21,9,23,15,23,21,23,27,23,33,23,39,23,45,23,9,25,15,25,21,25,27,25,33,25,39,25,45,25,11,27,13,27,17,27,19,27,23,27,25,27,29,27,31,27,41,27,43,27,47,27,15,29,21,29,27,29,45,29,45,31,47,33],"levels":["ddaaadaaaaaaaadddaaaaaddabbadddcaccbbbbaadddddcccbbaddcccbbaadccccccbbbbaadddcccbbddcccbbddcccccbbbdddccbddd","bbcccbeeccccccbbfeecccbfeeccbbfeeeeeccccbbbbffeeeccbbfeeeddddfeeeeaddddddddffeaddddfeaaaddfeaaaaaaddffaaafff","ggfffgffffffffgggfffffggaceeeggaaacceeeeeeggggaaceeeggaaccbgggaadccccbbbgggggdccbbggddcbbggdddccbbbgggdcbggg","ddaccdaaaccccegddaaccegdiiccegdiiiiiccceegggddiiiceggdbhhheggdbbhhhheeeggggddbheeggdbbbegffbbbbbbegfffbbbfff","hhakkhaaakkkkcdhhaakkcdhaafkcdhggaaaffkkccddhhggafkcdhggefjjdhgggeeffjjjjjdhhgefjjjhiifjjbbiiiiffjjbbbiifbbb"]},
+{"id":"brad","name":"Brad","f":"sq","cells":[23,3,25,3,21,5,27,5,21,7,27,7,17,9,19,9,23,9,25,9,29,9,31,9,15,11,21,11,27,11,33,11,21,13,27,13,17,15,19,15,23,15,25,15,29,15,31,15,15,17,21,17,27,17,33,17,15,19,21,19,27,19,33,19,11,21,13,21,17,21,19,21,23,21,25,21,29,21,31,21,35,21,37,21,9,23,15,23,21,23,27,23,33,23,39,23,15,25,21,25,27,25,33,25,11,27,13,27,17,27,19,27,23,27,25,27,29,27,31,27,35,27,37,27,9,29,15,29,21,29,27,29,33,29,39,29,9,31,15,31,21,31,27,31,33,31,39,31,5,33,7,33,11,33,13,33,17,33,19,33,23,33,25,33,29,33,31,33,35,33,37,33,41,33,43,33,3,35,9,35,15,35,21,35,27,35,33,35,39,35,45,35,21,37,27,37,19,39,23,39,25,39,29,39,21,41,27,41],"levels":["ddddddddddddddddddadddddadddaaaaaaaaaaaaaaaaaaaaaabbcaaaabbbbbcaabbbccccbbcccccccccbbbbbcccccbbbcccccccc","ccccccccccccccccfcfffcccffccffcefffafcceeeffaceefaeeffaaeeeeebfaeeebaaedbbaaaaaeeddbbbbbaaaedbbbdddddddd","ddddddccddddccddcceccccceccceccgeeeccccgggeeccggeaagfeaaaaagggfaaaggffabggfffffabbbbggggfffbbbggbbbbbbbb","iiiiiaiiiaaaiiaaiaiiiaaaiiaaggaaffgggaaaaaffgaaafgbbhfcgebbbddhcebddhcebddhhhcceebbdddddhhcebdddebeebbeb","cgcgcgcccgggccggcjccjjjfcjjfddjfdddddjffkkdddfkkidbbiiiddhbbbbiidhbbeiihhbeeeeiihhhhhbbbeeehhhbbaaaaaaaa"]},
+{"id":"triunghi","name":"Triunghi","f":"tri","cells":[20,2,19,4,17,5,20,5,16,7,19,7,14,8,17,8,20,8,13,10,16,10,19,10,11,11,14,11,17,11,20,11,10,13,13,13,16,13,19,13,8,14,11,14,14,14,17,14,20,14,7,16,10,16,13,16,16,16,19,16,5,17,8,17,11,17,14,17,17,17,20,17,4,19,7,19,10,19,13,19,16,19,19,19,2,20,5,20,8,20,11,20,14,20,17,20,20,20],"levels":["ddddddddbddbdddbddabadacbaaacbaaaccbaaaccbaaaaccb","aaabababbebbeedbeddfeddfcedffceeffcceeffcceefffcc","ffffafaceaceacceacceaagcedggceddgbcbddgbbbddggbbb","hhhghghhgdhgdhggdaagcdaeecdaeecdafebcdafbbccdafbb","hhhhhgdhgdggdggadeaadeeaadeeiadbeiicfbbiccffbbicc"]},
+{"id":"pisica","name":"Pisică","f":"sq","cells":[1,3,35,3,3,5,33,5,3,7,33,7,1,9,5,9,7,9,29,9,31,9,35,9,3,11,9,11,27,11,33,11,3,13,9,13,15,13,21,13,27,13,33,13,1,15,5,15,7,15,11,15,13,15,17,15,19,15,23,15,25,15,29,15,31,15,35,15,3,17,9,17,15,17,21,17,27,17,33,17,3,19,9,19,15,19,21,19,27,19,33,19,1,21,5,21,7,21,11,21,13,21,17,21,19,21,23,21,25,21,29,21,31,21,35,21,3,23,9,23,15,23,21,23,27,23,33,23,3,25,9,25,15,25,21,25,27,25,33,25,5,27,7,27,11,27,13,27,17,27,19,27,23,27,25,27,29,27,31,27,9,29,15,29,21,29,27,29,9,31,15,31,21,31,27,31,11,33,13,33,17,33,19,33,23,33,25,33,15,35,21,35],"levels":["cbcbcbcccbbbccbbcccbbbdcccccbbbbabdccbbaddcbaaddddccbbaaaaddcbaaddcbaaddcccbaaaaccaaccaacccaaaca","cecececcceeecceebccaedbbbcccaaeeddbbcaedbbcaadbbbbccaaaaddbbcaadbbcfddbbbccffdddbcfdbcffbbcfffbf","efefefeeefffeeffeeegdfeeeeeeggddffeeegdfaaggdbaaaacggddbbbaacdbbaaccbbaaaccccbbbaccbaccbaccccbcc","fgfgfgffbgggfbggfbbiiiffebbbiiiiiifebiiifeddiiffeedddddiaifedddaccdaaaccccdaaaaaccaachhhchhhhhhh","gdgdgdggkhhdgkhhgkjhhaggkkjjehhaaagkjeaagkjebaggckjjeeebbagcjeebcccfebcccccffeebccfefffiffffiifi"]},
+{"id":"cana","name":"Cană","f":"sq","cells":[3,1,9,1,15,1,21,1,1,3,5,3,7,3,11,3,13,3,17,3,19,3,23,3,3,5,9,5,15,5,21,5,3,7,9,7,15,7,21,7,27,7,1,9,5,9,7,9,11,9,13,9,17,9,19,9,23,9,25,9,29,9,31,9,3,11,9,11,15,11,21,11,27,11,33,11,3,13,9,13,15,13,21,13,33,13,1,15,5,15,7,15,11,15,13,15,17,15,19,15,23,15,31,15,35,15,3,17,9,17,15,17,21,17,33,17,3,19,9,19,15,19,21,19,33,19,1,21,5,21,7,21,11,21,13,21,17,21,19,21,23,21,31,21,35,21,3,23,9,23,15,23,21,23,33,23,3,25,9,25,15,25,21,25,27,25,33,25,1,27,5,27,7,27,11,27,13,27,17,27,19,27,23,27,25,27,29,27,31,27,3,29,9,29,15,29,21,29,27,29,3,31,9,31,15,31,21,31,1,33,5,33,7,33,11,33,13,33,17,33,19,33,23,33,3,35,9,35,15,35,21,35],"levels":["aaaaaaaaaaaaaaaaaaaabaaaaaaaaabbaaaaabdddcbddddddccbbdddcbdddcbddddddccbbdddcbddccbbdddccccbbbbdccbbcccbccccccbbcccb","daafdddaaaffddafddaffddddaaffffbddaffbccafbcccccaffbbcccfbcceebcccceeeebbcceebcceebbccceeeeebbbceeebeeeeeeeeeeeeeeee","eecceeeecccgeecgedcggeeddccgggggedcgggedagbedddaafgbbddafbddafbddddaaffbbddafbdaafbbdaaaaaffbbbaaafbaaafaaaaaaffaaaf","ddddddddddddddddeedcceeeedcccccceeccccbeeecbbeeeeegccbeegcbeegfbbeiieggffbiigfbiiiffbbiahiiifffbahifbahhbaaahhhhaahh","dbbbiddbbbbbidbbidbjjiiddbbejjjjidbejjiabejaiaabeeghjaaeghaagghaaaaaggghhaaaghkffghhkkfffffghhhkfffhkkcckkkkcccckkcc"]},
+{"id":"stea","name":"Stea","f":"tri","cells":[5,-10,4,-8,2,-7,5,-7,-5,-5,-2,-5,1,-5,4,-5,7,-5,10,-5,-4,-4,-1,-4,2,-4,5,-4,8,-4,-5,-2,-2,-2,1,-2,4,-2,7,-2,-4,-1,-1,-1,2,-1,5,-1,-5,1,-2,1,1,1,4,1,-7,2,-4,2,-1,2,2,2,5,2,-8,4,-5,4,-2,4,1,4,4,4,-10,5,-7,5,-4,5,-1,5,2,5,5,5,-5,7,-2,7,-4,8,-5,10],"levels":["aaaabbaaadbcaadbccadbccdbccdbccddbbccdbbbccdbccc","aadaccdaaaccdaafcddafcddfcbdfebbdfebbdffebddeeee","eececcceeeccfeecffbbfffbaaabaaaabaadggaaadggdddd","ccccabggggabgggabffgabfdabfdhaffdheefdheefddeeee","fffeaffeeeaffeeaaccbaccbacbbiagbbigghhiigdhhdddd"]},
+{"id":"avion","name":"Avion","f":"sq","cells":[17,3,19,3,15,5,21,5,15,7,21,7,13,9,17,9,19,9,23,9,15,11,21,11,15,13,21,13,11,15,13,15,17,15,19,15,23,15,25,15,9,17,15,17,21,17,27,17,9,19,15,19,21,19,27,19,5,21,7,21,11,21,13,21,17,21,19,21,23,21,25,21,29,21,31,21,3,23,9,23,15,23,21,23,27,23,33,23,3,25,9,25,15,25,21,25,27,25,33,25,1,27,5,27,7,27,11,27,13,27,17,27,19,27,23,27,25,27,29,27,31,27,35,27,3,29,9,29,15,29,21,29,27,29,33,29,15,31,21,31,13,33,17,33,19,33,23,33,15,35,21,35,15,37,21,37,11,39,13,39,17,39,19,39,23,39,25,39,9,41,15,41,21,41,27,41],"levels":["bbbbbbbbbbbbdbddbbbbdbbbdabbdddaabbbbbddabbbddaccbddddaaccccbbddaccbacaaccacacaaccccaccc","ddddbdbbddbdbdbbbddabbdacbdacccebbdaaaccebaaccebbaccceeebbbbaaceebbaeeeeeeeeffffffffffff","dddddddddgdgggaaggggaaggaaeeaaaaaeeeebaaaeebccceebcccccceeebbbcccebbcfcfffffffffffffffff","aaaaabaabbababhaabbbhabbhddbhheddddbbbheddbbhegfffheeeggffffffeegfffggcgggcgciccciiiccii","fffffacfaacacjcccjjeccjeikjeiiikkkjjeeiikkjeiddggeiiddddgggggeiddgggdbdbbbbbbhbbhhhhbhhh"]},
+{"id":"barca","name":"Barcă","f":"sq","cells":[19,3,21,5,21,7,17,9,19,9,23,9,25,9,15,11,21,11,27,11,15,13,21,13,27,13,11,15,13,15,17,15,19,15,23,15,25,15,29,15,31,15,9,17,15,17,21,17,27,17,33,17,9,19,15,19,21,19,27,19,33,19,5,21,7,21,11,21,13,21,17,21,19,21,23,21,25,21,29,21,31,21,35,21,37,21,3,23,9,23,15,23,21,23,27,23,33,23,39,23,21,25,19,27,23,27,21,29,3,31,9,31,15,31,21,31,27,31,33,31,39,31,5,33,7,33,11,33,13,33,17,33,19,33,23,33,25,33,29,33,31,33,35,33,37,33,9,35,15,35,21,35,27,35,33,35,9,37,15,37,21,37,27,37,33,37,11,39,13,39,17,39,19,39,23,39,25,39,29,39,31,39,15,41,21,41,27,41],"levels":["aaaaaadaadaadcaaacdddcacddccccdcccccccccdddcccccddcbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","aaabbaabbabbabbbbbaaabbbaabbcccbbbbbcccccccbbbccccccddfffdeeefffffdddeeeeffddeffddeffffddeeffe","cccbcccbccbgcbbbggccdbbgcdbggddbbbggggdddddbbggdddggggeeagfffeeeaagafffffeaaffeaaffeaaaafffaaf","aaaaaddaddadbaaadbbbeaabbeaabeeaaaaabbeeeeeaaabeeebhbhiifhhhciiiffhhhhhccifhhciffgcifffgggcfgg","jjjcjjjcjjccjhccccjaihccaihcaaihhbbcaaaaiiihbbaaiiddddkkddfeekkkgddfffeeekgffeggfeegggffeeegfe"]},
+{"id":"clepsidra","name":"Clepsidră","f":"tri","cells":[1,1,4,1,7,1,10,1,13,1,2,2,5,2,8,2,11,2,1,4,4,4,7,4,10,4,2,5,5,5,8,5,1,7,4,7,7,7,2,8,5,8,1,10,4,10,-1,11,2,11,5,11,-2,13,1,13,4,13,-4,14,-1,14,2,14,5,14,-5,16,-2,16,1,16,4,16,-7,17,-4,17,-1,17,2,17,5,17],"levels":["dddddddddcccdccccccacaaaabaabaabbabbbabbbb","cccddcccdecddeedeedebebebabbabbfafffafffaa","dddeeddeeggebgebgebgbabaabaacafccffccfffcc","gggeeggeeccceccecfffffdfddddbadhbahhbaahbb","aabddacbdacbhcbhcffcfcfeffeegeeegiiggiiigg"]},
+{"id":"diamant","name":"Diamant","f":"sq","cells":[15,1,21,1,27,1,33,1,11,3,13,3,17,3,19,3,23,3,25,3,29,3,31,3,35,3,37,3,9,5,15,5,21,5,27,5,33,5,39,5,9,7,15,7,21,7,27,7,33,7,39,7,5,9,7,9,11,9,13,9,17,9,19,9,23,9,25,9,29,9,31,9,35,9,37,9,41,9,43,9,3,11,9,11,15,11,21,11,27,11,33,11,39,11,45,11,3,13,9,13,15,13,21,13,27,13,33,13,39,13,45,13,5,15,7,15,11,15,13,15,17,15,19,15,23,15,25,15,29,15,31,15,35,15,37,15,41,15,43,15,9,17,15,17,21,17,27,17,33,17,39,17,9,19,15,19,21,19,27,19,33,19,39,19,11,21,13,21,17,21,19,21,23,21,25,21,29,21,31,21,35,21,37,21,15,23,21,23,27,23,33,23,15,25,21,25,27,25,33,25,17,27,19,27,23,27,25,27,29,27,31,27,21,29,27,29,21,31,27,31,23,33,25,33],"levels":["bbbbbbbbbbbbbdbbbbbdbabbddabbaabbbcdddddababcdddaaaacdddaaaaaacccdddddaaccddaaccddaaaacccdddaacdacccaccccccccccc","faaafffaaaaaaaffaaaafeeccadffeeeeccccaccdfeeccccddecccccddddeeccccccccddecccdbbbccdbbbbbbbccbbbbbbbbbbbbbbbbbbbb","fffdgffffffdddgfffddggffddaaggggffddddddaaggddddaabbbdddaaabbbbbbdddddabbbddaccbedaccccbbeedccbecceecceeeeeeeeee","fffdaafffffdddaaffddaabbdgaaaaabbbbddgggaaabbdggacccbdegaccccccbddeeegcccdeeiiiieeiiiiiiieeeiiiehhhehhhhhehhhhhh","ggggiiggggggddiiggddiiffkdbiiiiffffkkdddbiiffkddbbbbbkaabbbbbbbbkkkaaabbbkkajjjhhajjjjchhhhajchhccehccceehceeeee"]},
+{"id":"racheta","name":"Rachetă","f":"sq","cells":[17,3,19,3,15,5,21,5,15,7,21,7,11,9,13,9,17,9,19,9,23,9,25,9,9,11,15,11,21,11,27,11,9,13,15,13,21,13,27,13,7,15,11,15,13,15,23,15,25,15,29,15,9,17,27,17,9,19,27,19,7,21,11,21,13,21,23,21,25,21,29,21,9,23,15,23,21,23,27,23,9,25,15,25,21,25,27,25,7,27,11,27,13,27,17,27,19,27,23,27,25,27,29,27,9,29,15,29,21,29,27,29,9,31,15,31,21,31,27,31,5,33,7,33,11,33,13,33,17,33,19,33,23,33,25,33,29,33,31,33,3,35,9,35,15,35,21,35,27,35,33,35,3,37,9,37,15,37,21,37,27,37,33,37,1,39,5,39,7,39,11,39,13,39,17,39,19,39,23,39,25,39,29,39,31,39,35,39,3,41,9,41,15,41,21,41,27,41,33,41,3,43,33,43,1,45,35,45],"levels":["aaaaaaaaaaaaaaaaaaaaaaaaacacdcddbcccdbccdbbcdddbbbccddbcddbcdddddbbbccdddbbcdddbbcddddddbbbbccdddbbcdcdc","ccccfcfffccdffcdffcdaffcddadadaaadddaaddaaddaaaaddddaaddeebdeeeebbbbddeebbbdeeebbbeeeeeebbbbbbeeebbbebeb","aaaaaaaaaaacaaacddccdddcccdcdcdddcccddccdbbcddbbbbbcdbbbgfbegggffebeeeggfeeeggfeeegggfffeeeeeegffeeegege","agagagdaagggdaggdagfddagffdfdfddhfffdhffhhcfhhhcccffhccfhccfihhbccbfeeihbbeeiibbeeiiiiibbbbeeeiiibbeieie","hghghghhkkgbhkkbdkkbddkkbbdbdbddfbbbdfbbffacffffaaccffacaaacjjaaaacciijjaciiejaccieejjaacccciiejaccieiei"]},
+{"id":"munti","name":"Munți","f":"tri","cells":[11,2,10,4,8,5,11,5,7,7,10,7,-1,8,5,8,8,8,11,8,-2,10,4,10,7,10,10,10,-4,11,-1,11,2,11,5,11,8,11,11,11,-5,13,-2,13,1,13,4,13,7,13,10,13,-7,14,-4,14,-1,14,2,14,5,14,8,14,11,14,-8,16,-5,16,-2,16,1,16,4,16,7,16,10,16,-10,17,-7,17,-4,17,-1,17,2,17,5,17,8,17,11,17],"levels":["bbbbbbdbbadbbaddcbaaddcbaaddccbaadcccaaadcccaaaa","bbbcbcfbccfddcffdddcfeeddcfeeeddafeeaaaafeeeaaaa","ffffffaffcaeccaaeeccaadecbaadeegbaddeggbadddeggb","eeeeeefeeefebcffabbcdfaabcdffaabcddggabhddgggbhh","gggggghgaahgaadhcgaidfciiidffciibdffceebddfceebb"]},
+{"id":"rata","name":"Rață","f":"sq","cells":[9,1,15,1,7,3,11,3,13,3,17,3,9,5,15,5,9,7,15,7,5,9,7,9,11,9,13,9,17,9,41,9,3,11,9,11,15,11,39,11,9,13,15,13,39,13,7,15,11,15,13,15,17,15,35,15,37,15,41,15,9,17,15,17,33,17,39,17,9,19,15,19,21,19,27,19,33,19,39,19,7,21,11,21,13,21,17,21,19,21,23,21,25,21,29,21,31,21,35,21,37,21,41,21,9,23,15,23,21,23,27,23,33,23,39,23,9,25,15,25,21,25,27,25,33,25,39,25,7,27,11,27,13,27,17,27,19,27,23,27,25,27,29,27,31,27,35,27,37,27,9,29,15,29,21,29,27,29,33,29,9,31,15,31,21,31,27,31,33,31,11,33,13,33,17,33,19,33,23,33,25,33,29,33,31,33,15,35,21,35,27,35],"levels":["dddddddddddddddcdddcddcddddcccddccaaaaccaaaaaaaaccccaaaaccaabbccaaabbbbbcccabbbcbbbbbbbbbbbbbbbb","aaaaacacacaaacceaaceaceaaccfeeacfeccddfeccccbdddfffeccbdffbbbdddbbbbbbbddddbbbbdbbdddbbbdddddbdd","eeeeeeeeeeeeeeeceeecaacaaaafccaafcaagffcaaaaggbfffccaagbfcaggbfcaaaggggbbfcaaggbdddbbdddddbbbddb","ffffffffefeeeefbeeebeabeeaadbbeadbaadddbaaaaadddddbbaaaddbhaiggghhhaiiggggghhiggcciigcccciiigcci","ggegggegegeeigfceifcifciffkcccfkccfkjjjchfkkjjjjjjcahkjjjahkbdaahhkbbbddaaahbbdahbbddhhbbbdddhbd"]},
+{"id":"coroana","name":"Coroană","f":"sq","cells":[1,3,23,3,25,3,47,3,3,5,21,5,27,5,45,5,3,7,21,7,27,7,45,7,1,9,5,9,7,9,17,9,19,9,23,9,25,9,29,9,31,9,41,9,43,9,47,9,3,11,9,11,15,11,21,11,27,11,33,11,39,11,45,11,3,13,9,13,15,13,21,13,27,13,33,13,39,13,45,13,1,15,5,15,7,15,11,15,13,15,17,15,19,15,23,15,25,15,29,15,31,15,35,15,37,15,41,15,43,15,47,15,3,17,9,17,15,17,21,17,27,17,33,17,39,17,45,17,3,19,9,19,15,19,21,19,27,19,33,19,39,19,45,19,1,21,5,21,7,21,11,21,13,21,17,21,19,21,23,21,25,21,29,21,31,21,35,21,37,21,41,21,43,21,47,21,3,23,9,23,15,23,21,23,27,23,33,23,39,23,45,23],"levels":["ddbcddbcddbcddddddbbbcccddddbbccaddaabccaadddaaaabbbccccadaabbccaaabbbccaaaaabbbbbbbccccaabbbbcc","eccfeccfeccfeeaacccfffffeaacffffeaaccffdeebaaaccccffffddebaccffdbbbdddddbbbbbdddddddddddbbdddddd","bggfbggfbggfbbbggggggfffbbggggffdbccaaafddbbccccaaaaaaffdbccaaafddceeeaaddddceeeeeeeaaaaddeeeeaa","ifebifebifebiiiffdeeebbbiifdeebbaaddeebhaaaadddeeeegbbhhaadeegbhaaddggchaaaaddddgggccchhaaddgcch","gccjgccjgiejggadiiieejjkgadiiejkgaddibbkggaaadddiibbbbkkgaadibbkgahhhffkgaaahhhhhhfffffkaahhhfff"]},
+{"id":"cristal","name":"Cristal","f":"tri","cells":[-1,2,-2,4,-4,5,-1,5,-5,7,-2,7,-7,8,-4,8,-1,8,-8,10,-5,10,-2,10,-10,11,-7,11,-4,11,-1,11,-11,13,-8,13,-5,13,-2,13,-13,14,-10,14,-7,14,-4,14,-1,14,-14,16,-11,16,-8,16,-5,16,-2,16,-13,17,-10,17,-7,17,-4,17,-14,19,-11,19,-8,19,-5,19,-13,20,-10,20,-7,20,-14,22,-11,22,-8,22,-13,23,-10,23,-14,25,-11,25,-13,26,-14,28],"levels":["ddddddaddaddaaddaadcaadccacccbcccbcccbcbbbbbbbbbbb","fffafaffaffafaaafaaaffaaefddeedddedccedccccbcbcbbb","bbebebebbeebfebbfedbffeddafcddafcdaccdaccagcgggggg","hhhhhcaccaacaaccgaacggafcggdffgedfeedfedfedfedbdbb","aaaaiaiiaiibicbbccbbcccbfccgffhhgfhhgehgeggegededd"]},
+{"id":"fluture","name":"Fluture","f":"sq","cells":[3,1,39,1,1,3,5,3,7,3,35,3,37,3,41,3,3,5,9,5,33,5,39,5,3,7,9,7,33,7,39,7,1,9,5,9,7,9,11,9,13,9,29,9,31,9,35,9,37,9,41,9,3,11,9,11,15,11,27,11,33,11,39,11,3,13,9,13,15,13,21,13,27,13,33,13,39,13,1,15,5,15,7,15,11,15,13,15,17,15,19,15,23,15,25,15,29,15,31,15,35,15,37,15,41,15,3,17,9,17,15,17,21,17,27,17,33,17,39,17,3,19,9,19,15,19,21,19,27,19,33,19,39,19,5,21,7,21,11,21,13,21,17,21,19,21,23,21,25,21,29,21,31,21,35,21,37,21,9,23,15,23,21,23,27,23,33,23,9,25,15,25,21,25,27,25,33,25,5,27,7,27,11,27,13,27,17,27,19,27,23,27,25,27,29,27,31,27,35,27,37,27,3,29,9,29,15,29,21,29,27,29,33,29,39,29,3,31,9,31,15,31,21,31,27,31,33,31,39,31,1,33,5,33,7,33,11,33,13,33,17,33,19,33,23,33,25,33,29,33,31,33,35,33,37,33,41,33,3,35,9,35,15,35,21,35,27,35,33,35,39,35,3,37,9,37,15,37,27,37,33,37,39,37,5,39,7,39,11,39,13,39,29,39,31,39,35,39,37,39,9,41,33,41],"levels":["bcbbbcccbbccbbccabbbbcccccabbcccaabccccaaaabbbcccccccaabbcccaabdddcaaabbbdddddcabbddabdddaaabbdddddddaabddddaaaddddaaaaaaddddddddaaaddddaaadddaaaaddddad","bfbbbfffbbffbbffbbbbbfffffbbbfffbbbbffebbbbbbbbffffeebbbbffeabcceeeaabbccceeeeeabceeacceeaaaccccceeedaacccedaacccedaaaaacccceeeddaaaceedaaadddaaaaddddad","fgfffgggffggdfggddfffgggggdffgggdffgggeddffffgggggeeedffggeeddcceeedddcccceeeeedcceebcccabbbbccccaaaabbbcaaabbbccaabbbbbbbcccaaaabbbbcaabbbcaabbbbcaaaba","dfdddfffddffddffdddddfffffdddfffddggfffadddggggfffffeadggffeaaggeeeaaaggggeeeeeaggeeabgiiaaabbgiiiiihaabiiihaabicchaaaabbiicccchhaabicchbbbcchbbbbccchbc","kckkkgcckkgckkgckdkkagggccdkaggcdaaagicddaaaaafggiiccdaafgicjjjfficjjjjjfffiiicjjfiibbfeibbbbbffeeeiibbbfeeibbbfheebbbbbbffhheeeebbbfheebbbhhhbbbbhhhhbh"]},
+{"id":"romb","name":"Romb","f":"tri","cells":[1,1,4,1,7,1,10,1,13,1,2,2,5,2,8,2,11,2,14,2,1,4,4,4,7,4,10,4,13,4,2,5,5,5,8,5,11,5,14,5,1,7,4,7,7,7,10,7,13,7,2,8,5,8,8,8,11,8,14,8,1,10,4,10,7,10,10,10,13,10,2,11,5,11,8,11,11,11,14,11,1,13,4,13,7,13,10,13,13,13,2,14,5,14,8,14,11,14,14,14],"levels":["ccddbccdbbccdbbcdbbbcddbbcdbbbddaaadaaaadaaaadaaaa","ffffefffecfddecdddecdadecaaeccaaeccaabbcaabbcabbbc","ccgggcfgggcfggacfgaacffbaffbeafbbedbbeddeeeddeeddd","ffdggfdggheddgheddhheehhheehcaebhcaebccaebbcabbbca","hheddheedaheddaiidaaiifabiffbbifcbbfccbgffccgffccg"]}
+]</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const SHAPES = JSON.parse($('levels').textContent);
+const TIERS = ['Ușor', 'Mediu', 'Greu', 'Expert', 'Geniu'];
+const COLORS = ['#ff5a1f', '#00b0d6', '#ffc400', '#e6247a', '#7ac70c', '#7a3ff2', '#00936b', '#ff8fbd', '#2f62ff', '#9a5b2e', '#7d8799'];
+const mod = (n, m) => ((n % m) + m) % m, H = Math.sqrt(3) / 2, key = (x, y) => x + ',' + y;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- geometry: a cell is a small triangle named by an integer point (see tools/gen-levels.mjs) ---------- */
+const FAM = {
+  tri: { M: 3, n: 6, rot: ([x, y]) => [-y, x + y], mir: ([x, y]) => [-x - y, y], px: ([a, b]) => [a + b / 2, b * H], inv: (x, y) => [x - y / H / 2, y / H],
+    verts: ([x, y]) => { const a = Math.floor(x / 3), b = Math.floor(y / 3); return mod(x, 3) === 1 ? [[a, b], [a + 1, b], [a, b + 1]] : [[a + 1, b], [a + 1, b + 1], [a, b + 1]]; } },
+  sq: { M: 6, n: 4, rot: ([x, y]) => [-y, x], mir: ([x, y]) => [-x, y], px: p => p, inv: (x, y) => [x, y],
+    verts: ([x, y]) => { const i = Math.floor(x / 6), j = Math.floor(y / 6), u = mod(x, 6), v = mod(y, 6), c = [i + .5, j + .5]; return v === 1 ? [[i, j], [i + 1, j], c] : v === 5 ? [[i + 1, j + 1], [i, j + 1], c] : u === 1 ? [[i, j + 1], [i, j], c] : [[i + 1, j], [i + 1, j + 1], c]; } },
+};
+function norm(F, cells) {
+  let a = Infinity, b = Infinity;
+  for (const [x, y] of cells) { a = Math.min(a, Math.floor(x / F.M)); b = Math.min(b, Math.floor(y / F.M)); }
+  return { cells: cells.map(([x, y]) => [x - a * F.M, y - b * F.M]), at: [a, b] };
+}
+/* orientation o: o >= n means mirrored; then o % n turns */
+function turned(F, base, o) { let c = o >= F.n ? base.map(F.mir) : base; for (let i = o % F.n; i--;) c = c.map(F.rot); return norm(F, c).cells; }
+function loops(F, cells) {
+  const e = new Map();
+  for (const c of cells) { const v = F.verts(c); for (let i = 0; i < 3; i++) { const p = v[i], q = v[(i + 1) % 3], back = key(...q) + '|' + key(...p); if (!e.delete(back)) e.set(key(...p) + '|' + key(...q), [p, q]); } }
+  const from = new Map(); for (const [p, q] of e.values()) { const k = key(...p); (from.get(k) || from.set(k, []).get(k)).push(q); }
+  const out = [];
+  for (const [k0, l] of from) while (l.length) { const loop = []; let k = k0; do { const q = from.get(k).pop(); loop.push(F.px(q)); k = key(...q); } while (k !== k0); out.push(loop); }
+  return out.map(l => l.filter((p, i) => { const a = l[(i + l.length - 1) % l.length], b = l[(i + 1) % l.length]; return Math.abs((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0])) > 1e-6; }));
+}
+/* SVG path at u px per unit, moved in by d px, corners rounded by r px, centred on (ox,oy) */
+function path(ls, u, d, r, ox, oy) {
+  const f = n => n.toFixed(1); let s = '';
+  for (const l of ls) {
+    const n = l.length, dir = l.map((p, i) => { const q = l[(i + 1) % n], x = q[0] - p[0], y = q[1] - p[1], h = Math.hypot(x, y); return [x / h, y / h]; });
+    const v = l.map((p, i) => { const a = dir[(i + n - 1) % n], b = dir[i], c = d / (1 + a[0] * b[0] + a[1] * b[1]); return [p[0] * u - ox - (a[1] + b[1]) * c, p[1] * u - oy + (a[0] + b[0]) * c]; });
+    v.forEach((p, i) => { const a = v[(i + n - 1) % n], b = v[(i + 1) % n], da = Math.hypot(a[0] - p[0], a[1] - p[1]), db = Math.hypot(b[0] - p[0], b[1] - p[1]), t = Math.min(r, da / 2.2, db / 2.2);
+      s += (i ? 'L' : 'M') + f(p[0] + (a[0] - p[0]) * t / da) + ' ' + f(p[1] + (a[1] - p[1]) * t / da) + 'Q' + f(p[0]) + ' ' + f(p[1]) + ' ' + f(p[0] + (b[0] - p[0]) * t / db) + ' ' + f(p[1] + (b[1] - p[1]) * t / db); });
+    s += 'Z';
+  }
+  return s;
+}
+function bounds(ls) { const b = [Infinity, Infinity, -Infinity, -Infinity]; for (const l of ls) for (const [x, y] of l) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); } return b; }
+
+for (const s of SHAPES) { const c = []; for (let i = 0; i < s.cells.length; i += 2) c.push([s.cells[i], s.cells[i + 1]]); s.cells = c; s.F = FAM[s.f]; s.loops = loops(s.F, c); s.b = bounds(s.loops); }
+const cutOf = (s, t) => { const by = []; [...s.levels[t]].forEach((ch, i) => (by[ch.charCodeAt(0) - 97] ||= []).push(s.cells[i])); return by; };
+const find = id => { const m = /^([a-z]+)-([1-5])$/.exec(id || ''), si = m ? SHAPES.findIndex(s => s.id === m[1]) : -1; return si < 0 ? null : { si, t: m[2] - 1 }; };
+const seeded = str => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h ^= h >>> 13; return (h >>> 0) / 4294967296; }; };
+const mmss = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+
+/* ---------- saved progress ---------- */
+const STORE = 'plexi-1';
+let save = { last: '', done: {}, cur: {} };           // done: id -> {t: seconds, h: hints}; cur: id -> unfinished position
+try { const j = JSON.parse(localStorage.getItem(STORE)); if (j && j.done && j.cur) save = j; } catch {}
+const keep = () => { try { localStorage.setItem(STORE, JSON.stringify(save)); } catch {} };
+const better = (a, b) => !a || (b.h < a.h || (b.h === a.h && b.t < a.t)) ? b : a;
+function mergeDone(d) { let n = 0; for (const id in d) { const v = d[id]; if (!find(id) || !Number.isFinite(v?.t) || !Number.isFinite(v?.h)) continue; const w = better(save.done[id], { t: v.t, h: v.h }); if (w !== save.done[id]) { save.done[id] = w; n++; } } return n; }
+let cloud = null, busy = Promise.resolve();
+const sync = () => busy = busy.then(async () => {      // finished levels follow the player to other devices
+  if (!cloud) return;
+  const snap = await cloud.get(), old = snap.exists ? snap.data().done || {} : {};
+  if (snap.metadata?.fromCache && !snap.exists) return;
+  if (mergeDone(old)) { keep(); if (!$('list').hidden) drawList(); }
+  if (Object.keys(save.done).some(id => old[id]?.t !== save.done[id].t || old[id]?.h !== save.done[id].h)) await cloud.set({ done: { ...save.done } });
+}).catch(() => {});
+(async () => { try { const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]); const id = await user?.id(); if (db && id) { cloud = db.doc('data/users/' + id + '/progress'); sync(); } } catch {} })();
+
+/* ---------- the game ---------- */
+let G = null, L = null, drag = null, sel = 0;          // G: level in play, L: layout in px
+const stage = $('stage');
+
+function open(id) {
+  const { si, t } = find(id), s = SHAPES[si], F = s.F, rnd = seeded(id), old = save.cur[id];
+  const pcs = cutOf(s, t).map((cells, i) => { const n = norm(F, cells); return { i, base: n.cells, home: n.at, o: 1 + Math.floor(rnd() * (2 * F.n - 1)), at: null }; });
+  const order = pcs.map((_, i) => i); for (let i = order.length; i-- > 1;) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  order.forEach((p, slot) => pcs[p].slot = slot);
+  G = { id, s, F, t, pcs, undo: [], time: 0, hints: 0, live: false, won: false, set: new Set(s.cells.map(c => key(...c))) };
+  if (old && old.p?.length === pcs.length) { old.p.forEach((q, i) => { pcs[i].o = q[0]; pcs[i].at = q.length > 1 ? [q[1], q[2]] : null; }); G.time = old.t; G.hints = old.h; G.live = true; }
+  sel = order[0]; drag = null; save.last = id; keep();
+  $('name').textContent = s.name; $('tier').textContent = TIERS[t] + ', ' + pcs.length + ' piese'; $('clock').textContent = mmss(G.time);
+  $('win').hidden = true; layout();
+}
+const persist = () => { save.cur[G.id] = { p: G.pcs.map(p => p.at ? [p.o, ...p.at] : [p.o]), t: G.time, h: G.hints }; keep(); };
+const mark = () => { G.undo.push({ sel, p: G.pcs.map(p => [p.o, p.at]) }); if (G.undo.length > 200) G.undo.shift(); G.live = true; };
+
+function layout() {
+  const W = stage.clientWidth, Ht = stage.clientHeight; if (!G || !W || !Ht) return;
+  const { s, F, pcs } = G, wide = W > Ht * 1.1, bw = s.b[2] - s.b[0], bh = s.b[3] - s.b[1];
+  const B = wide ? [0, 0, W * .56, Ht] : [0, 0, W, Math.min(Ht * .6, (Math.min(W, 560) - 56) * bh / bw + 62)], T = wide ? [B[2], 0, W - B[2], Ht] : [0, B[3], W, Ht - B[3]];
+  const u = Math.min((Math.min(B[2], 640) - 60) / bw, (B[3] - 58) / bh), ox = B[2] / 2 - (s.b[0] + bw / 2) * u, oy = B[3] / 2 - (s.b[1] + bh / 2) * u;
+  const tip = !Object.keys(save.done).length ? 30 : 6;
+  // tray: the same slot for a plate all game long, wide enough for any turn of it
+  const big = pcs.map(p => { let m = [0, 0]; for (let o = 0; o < F.n; o++) { const b = bounds(loops(F, turned(F, p.base, o))); m = [Math.max(m[0], b[2] - b[0]), Math.max(m[1], b[3] - b[1])]; } return m; });
+  const mw = Math.max(...big.map(b => b[0])) * u, mh = Math.max(...big.map(b => b[1])) * u, iw = Math.min(T[2], 620) - 16, ih = T[3] - tip - 10;
+  let best = null; for (let c = 1; c <= pcs.length; c++) { const r = Math.ceil(pcs.length / c), k = Math.min(.85, (iw / c - 8) / mw, (ih / r - 6) / mh); if (!best || k > best.k + 1e-6) best = { c, r, k }; }
+  const slots = pcs.map((_, i) => { const r = Math.floor(i / best.c), inRow = Math.min(best.c, pcs.length - r * best.c), w = iw / best.c; return [T[0] + T[2] / 2 + (i % best.c - (inRow - 1) / 2) * w, T[1] + tip + 2 + ih / best.r * (r + .5), w, ih / best.r]; });
+  L = { u, ox, oy, k: best.k, slots };
+  const pw = bw * u + 40, ph = bh * u + 36, x = B[2] / 2 - pw / 2, y = B[3] / 2 - ph / 2;
+  $('back').innerHTML = `<rect x="${T[0]}" y="${T[1]}" width="${T[2]}" height="${T[3]}" fill="#fff"/>` +
+    `<rect x="${x}" y="${y + 6}" width="${pw}" height="${ph}" rx="18" fill="#162992"/><rect x="${x}" y="${y}" width="${pw}" height="${ph}" rx="18" fill="url(#plate)"/>` +
+    [[x + 12, y + 12], [x + pw - 12, y + 12], [x + 12, y + ph - 12], [x + pw - 12, y + ph - 12]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#b9c3e2"/><path d="M${p[0] - 2.4} ${p[1] - 2.4}l4.8 4.8" stroke="#7683b3" stroke-width="1.6"/>`).join('') +
+    `<path d="${path(s.loops, u, -2, 5, -ox, -oy)}" fill="#a9b6dc" fill-rule="evenodd"/><path d="${path(s.loops, u, -.5, 4, -ox, -oy - 1.5)}" fill="var(--recess)" fill-rule="evenodd"/>`;
+  $('tip').setAttribute('x', T[0] + T[2] / 2); $('tip').setAttribute('y', T[1] + 23); $('tip').textContent = tip > 6 ? 'Trage piesele în ramă. Atinge una ca s-o rotești.' : '';
+  Object.assign($('win').style, { left: T[0] + 'px', top: T[1] + 'px', width: T[2] + 'px', height: T[3] + 'px' });
+  $('pieces').innerHTML = pcs.map(() => '<g class="p"><g class="k"><g class="o"><path class="sh" fill="#10173f" fill-opacity=".22" transform="translate(0 3)"/><path class="fc" stroke-width="1.8"/><path class="gl" fill="url(#gloss)"/></g></g></g>').join('');
+  pcs.forEach((p, i) => { p.el = $('pieces').children[i]; p.k = p.el.firstChild; p.in = p.k.firstChild; shape(p); });
+  draw();
+}
+/* refresh a plate's outline after a turn; c = centre of its box in px from its own lattice origin */
+function shape(p) {
+  p.cells = turned(G.F, p.base, p.o); p.loops = loops(G.F, p.cells);
+  const b = bounds(p.loops), u = L.u; p.c = [(b[0] + b[2]) / 2 * u, (b[1] + b[3]) / 2 * u];
+  const d = path(p.loops, u, .7, 3.5, ...p.c), col = COLORS[p.i % COLORS.length];
+  for (const e of p.in.children) e.setAttribute('d', d);
+  const f = p.in.children[1]; f.setAttribute('fill', col); f.setAttribute('fill-opacity', '.86'); f.setAttribute('stroke', col);
+}
+const where = (p, at) => { const [x, y] = G.F.px(at); return [L.ox + x * L.u + p.c[0], L.oy + y * L.u + p.c[1]]; };
+function draw() {
+  for (const p of G.pcs) {
+    if (drag?.p === p && drag.moved) continue;
+    const [x, y] = p.at ? where(p, p.at) : L.slots[p.slot];
+    p.el.style.transform = `translate(${x}px,${y}px)`; p.k.style.transform = `scale(${p.at ? 1 : L.k})`;
+    const on = p.i === sel && !G.won; p.in.children[1].setAttribute('stroke', on ? '#10173f' : COLORS[p.i % COLORS.length]); p.in.children[1].setAttribute('stroke-width', on ? (p.at ? 2.4 : 2.4 / L.k) : 1.8);
+  }
+  $('undo').disabled = !G.undo.length || G.won; for (const b of ['rot', 'flip', 'hint']) $(b).disabled = G.won;
+}
+const taken = skip => { const m = new Map(); for (const p of G.pcs) if (p.at && p !== skip) for (const [x, y] of p.cells) m.set(key(x + p.at[0] * G.F.M, y + p.at[1] * G.F.M), p); return m; };
+/* nearest free place for a plate whose centre is at (cx,cy) */
+function snap(p, cx, cy, occ, reach = .8) {
+  const { F, set } = G, [fi, fj] = F.inv((cx - p.c[0] - L.ox) / L.u, (cy - p.c[1] - L.oy) / L.u), i0 = Math.round(fi), j0 = Math.round(fj); let best = null, bd = reach * L.u;
+  for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) {
+    const [x, y] = where(p, [i, j]), d = Math.hypot(x - cx, y - cy); if (d >= bd) continue;
+    if (p.cells.every(c => { const k = key(c[0] + i * F.M, c[1] + j * F.M); return set.has(k) && !occ.has(k); })) { best = [i, j]; bd = d; }
+  }
+  return best;
+}
+function turn(p, flip) {                               // on screen: a clockwise turn, or a left-right flip
+  const n = G.F.n, m = p.o >= n, r = p.o % n;
+  p.o = flip ? (m ? 0 : n) + mod(-r, n) : (m ? n : 0) + (r + 1) % n;
+  shape(p);
+  if (!calm) p.in.animate([{ transform: flip ? 'scale(-1,1)' : `rotate(${-360 / n}deg)` }, { transform: 'none' }], { duration: 170, easing: 'ease-out' });
+}
+function act(flip) {
+  if (G.won) return; if (drag?.moved) { turn(drag.p, flip); aim(); return; }
+  const p = G.pcs[sel]; mark(); const c = p.at && where(p, p.at); turn(p, flip); if (c) p.at = snap(p, ...c, taken(p));
+  settle();
+}
+function settle() {
+  persist(); draw();
+  if (G.pcs.every(p => p.at)) win();
+}
+function win() {
+  const old = save.done[G.id], now = { t: G.time, h: G.hints }, first = !old;
+  save.done[G.id] = better(old, now); delete save.cur[G.id]; keep(); sync();
+  G.won = true; draw(); $('tip').textContent = '';
+  const h = G.hints ? (G.hints === 1 ? 'Cu un indiciu.' : `Cu ${G.hints} indicii.`) : 'Fără niciun indiciu.';
+  $('winT').textContent = 'Rezolvat în ' + mmss(G.time);
+  $('winP').textContent = h + (first ? '' : save.done[G.id] === now ? ' Record nou!' : ' Recordul tău: ' + mmss(old.t) + '.');
+  $('win').hidden = false; try { navigator.vibrate?.([20, 60, 40]); } catch {}
+  if (!calm) G.pcs.forEach(p => p.in.animate([{ transform: 'none' }, { transform: 'scale(1.09)' }, { transform: 'none' }], { duration: 420, delay: 100 + p.slot * 60, easing: 'ease-in-out' }));
+}
+function hint() {
+  if (G.won || drag) return;
+  const right = p => p.at && p.o === 0 && p.at[0] === p.home[0] && p.at[1] === p.home[1], wrong = G.pcs.filter(p => !right(p)); if (!wrong.length) return;
+  const s = G.pcs[sel], p = !s.at ? s : wrong.filter(q => !q.at).sort((a, b) => b.base.length - a.base.length)[0] || wrong[0];
+  mark(); G.hints++; p.o = 0; shape(p); p.at = null;
+  const occ = taken(p); for (const [x, y] of p.cells) { const q = occ.get(key(x + p.home[0] * G.F.M, y + p.home[1] * G.F.M)); if (q) q.at = null; }
+  p.at = [...p.home]; sel = p.i; $('pieces').append(p.el); settle();
+}
+function undo() { const h = G.undo.pop(); if (!h || G.won) return; h.p.forEach(([o, at], i) => { const p = G.pcs[i]; p.at = at; if (p.o !== o) { p.o = o; shape(p); } }); sel = h.sel; persist(); draw(); }
+
+/* ---------- finger ---------- */
+const spot = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+function hit(x, y) {
+  const occ = taken(), F = G.F;
+  const near = (dx, dy) => { let best = null, bd = .5; const [a, b] = F.inv((x + dx - L.ox) / L.u, (y + dy - L.oy) / L.u); for (const [k, p] of occ) { const [cx, cy] = k.split(',').map(n => n / F.M), q = F.px([cx - a, cy - b]), d = Math.hypot(...q); if (d < bd) { bd = d; best = p; } } return best; };
+  return near(0, 0) || G.pcs.find(p => { const s = L.slots[p.slot]; return !p.at && Math.abs(x - s[0]) < s[2] / 2 && Math.abs(y - s[1]) < s[3] / 2; });
+}
+function aim() {
+  const d = drag, p = d.p; p.el.style.transform = `translate(${d.x}px,${d.y}px)`; p.k.style.transform = `translate(0,${-d.lift}px) scale(1)`;
+  d.to = snap(p, d.x, d.y - d.lift, d.occ); const g = $('ghost');
+  if (d.to) { const [x, y] = where(p, d.to); g.innerHTML = `<path d="${path(p.loops, L.u, 1, 3.5, p.c[0] - x, p.c[1] - y)}" fill="${COLORS[p.i % COLORS.length]}" fill-opacity=".32" stroke="#fff" stroke-width="2"/>`; } else g.innerHTML = '';
+}
+stage.addEventListener('pointerdown', e => {
+  if (!G || G.won) return; e.preventDefault();
+  if (drag) { if (e.pointerId !== drag.id && drag.moved) act(false); return; }   // a second finger turns the plate being dragged
+  if (e.button) return;
+  const [x, y] = spot(e), p = hit(x, y); if (!p) return;
+  const [cx, cy] = p.at ? where(p, p.at) : L.slots[p.slot], k = p.at ? 1 : L.k;
+  drag = { id: e.pointerId, p, sx: x, sy: y, gx: (cx - x) / k, gy: (cy - y) / k, lift: e.pointerType === 'mouse' ? 0 : 52, moved: false };
+  try { stage.setPointerCapture(e.pointerId); } catch {}
+  if (sel !== p.i) { sel = p.i; draw(); }
+});
+stage.addEventListener('pointermove', e => {
+  const d = drag; if (!d || e.pointerId !== d.id) return; const [x, y] = spot(e);
+  if (!d.moved) { if (Math.hypot(x - d.sx, y - d.sy) < 7) return; mark(); d.moved = true; d.occ = taken(d.p); d.p.at = null; d.p.el.classList.add('drag'); d.p.in.children[1].setAttribute('stroke-width', 2.4); $('pieces').append(d.p.el); }
+  d.x = x + d.gx; d.y = y + d.gy; aim();
+});
+function drop(e, cancel) {
+  const d = drag; if (!d || e.pointerId !== d.id) return; drag = null; $('ghost').innerHTML = '';
+  if (!d.moved) { if (!cancel && !d.p.at) act(false); return; }
+  d.p.el.getBoundingClientRect(); d.p.el.classList.remove('drag');
+  if (cancel) { undo(); return; }
+  d.p.at = d.to; if (d.to) try { navigator.vibrate?.(12); } catch {}
+  settle();
+}
+stage.addEventListener('pointerup', e => drop(e, false));
+stage.addEventListener('pointercancel', e => drop(e, true));
+stage.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- level list ---------- */
+let tab = 0;
+function thumb(s, t) {
+  const id = s.id + '-' + (t + 1), w = s.b[2] - s.b[0], h = s.b[3] - s.b[1], u = 88 / Math.max(w, h), ox = (s.b[0] + w / 2) * u - 50, oy = (s.b[1] + h / 2) * u - 50, done = save.done[id];
+  const art = done ? cutOf(s, t).map((c, i) => `<path d="${path(loops(s.F, c), u, .5, 1.6, ox, oy)}" fill="${COLORS[i % COLORS.length]}"/>`).join('') : `<path d="${path(s.loops, u, 0, 2.5, ox, oy)}" fill="${save.cur[id] ? '#8fa0e6' : '#cdd6f1'}" fill-rule="evenodd"/>`;
+  return `<button data-id="${id}"><svg viewBox="0 0 100 100" aria-hidden="true">${art}</svg><span>${s.name}<br><small>${done ? mmss(done.t) + (done.h ? ', cu indicii' : '') : save.cur[id] ? 'început' : 'nerezolvat'}</small></span></button>`;
+}
+function drawList() {
+  const n = Object.keys(save.done).length, all = SHAPES.length * TIERS.length;
+  $('score').textContent = n ? `${n} din ${all} rezolvate` : `${all} de forme de umplut`;
+  $('tabs').innerHTML = TIERS.map((t, i) => `<button data-t="${i}" aria-pressed="${i === tab}">${t}</button>`).join('');
+  $('grid').innerHTML = SHAPES.map(s => thumb(s, tab)).join('');
+}
+{ const s = SHAPES[0], c = cutOf(s, 0), at = [[150, 24], [56, 58], [160, 104], [84, 122]];
+  $('art').innerHTML = c.slice(0, 4).map((p, i) => { const l = loops(s.F, p), b = bounds(l), u = 21; return `<path transform="translate(${at[i]}) rotate(${[14, -22, 38, 8][i]})" d="${path(l, u, 0, 4, (b[0] + b[2]) / 2 * u, (b[1] + b[3]) / 2 * u)}" fill="${COLORS[[0, 2, 1, 3][i]]}" fill-opacity=".9" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>`; }).join(''); }
+
+/* ---------- moving between screens: #niveluri or #casa-1, so the phone's Back button works ---------- */
+function route() {
+  const id = location.hash.slice(1);
+  if (id === 'niveluri') { if (G) tab = G.t; $('game').hidden = true; $('list').hidden = false; drawList(); return; }
+  const lv = find(id) ? id : find(save.last) ? save.last : SHAPES[0].id + '-1';
+  $('list').hidden = true; $('game').hidden = false; if (G?.id !== lv || G.won) open(lv); else layout();
+}
+const go = id => { if (location.hash === '#' + id) route(); else location.hash = id; };
+addEventListener('hashchange', route);
+$('toList').onclick = () => go('niveluri');
+$('tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = +b.dataset.t; drawList(); } };
+$('grid').onclick = e => { const b = e.target.closest('[data-id]'); if (b) go(b.dataset.id); };
+$('rot').onclick = () => act(false); $('flip').onclick = () => act(true); $('undo').onclick = undo; $('hint').onclick = hint;
+$('reset').onclick = () => { if (G.won) return open(G.id); if (!G.pcs.some(p => p.at)) return; mark(); G.pcs.forEach(p => p.at = null); persist(); draw(); };
+$('again').onclick = () => open(G.id);
+$('next').onclick = () => { const { si, t } = find(G.id), k = (t * SHAPES.length + si + 1) % (SHAPES.length * TIERS.length); go(SHAPES[k % SHAPES.length].id + '-' + (Math.floor(k / SHAPES.length) + 1)); };
+addEventListener('keydown', e => { if ($('game').hidden) return; const k = e.key.toLowerCase(); if ((e.ctrlKey || e.metaKey) && k === 'z') undo(); else if (e.ctrlKey || e.metaKey || e.altKey) return; else if (k === 'r') act(false); else if (k === 'f') act(true); });
+setInterval(() => { if (!G || G.won || !G.live || document.hidden || $('game').hidden) return; G.time++; $('clock').textContent = mmss(G.time); if (!(G.time % 5) && !drag) persist(); }, 1000);
+const ro = new ResizeObserver(() => { if (!$('game').hidden && !drag) layout(); }); ro.observe(stage);
+
+/* ---------- installing: only where the page has its own address, not inside Claude ---------- */
+if (!window.claude && window === top && /^http/.test(location.protocol)) {
+  navigator.serviceWorker?.register('sw.js').catch(() => {});
+  const installed = matchMedia('(display-mode:standalone)').matches || navigator.standalone;
+  let no = false, ask = null; try { no = !!localStorage.getItem('plexi-inst'); } catch {}
+  if (installed) navigator.storage?.persist?.().catch(() => {});
+  else if (!no && /iphone|ipad|ipod/i.test(navigator.userAgent)) { $('instT').textContent = 'Ca să-l instalezi: butonul Partajează, apoi „Adaugă la ecranul principal”.'; $('instGo').hidden = true; $('inst').hidden = false; }
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; if (!no) $('inst').hidden = false; });
+  addEventListener('appinstalled', () => { $('inst').hidden = true; });
+  $('instGo').onclick = () => { $('inst').hidden = true; ask?.prompt(); };
+  $('instNo').onclick = () => { $('inst').hidden = true; no = true; try { localStorage.setItem('plexi-inst', '1'); } catch {} };
+}
+
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ save }));
+const start = d => { if (d?.save?.done && d.save.cur) { const mine = save; save = d.save; mergeDone(mine.done); } route(); };
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
